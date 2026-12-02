@@ -1,0 +1,37 @@
+{
+  "name": "spillway-starter-next",
+  "private": true,
+  "version": "0.1.0",
+  "description": "A Next.js front end on Spillway CMS, made with create-spillway",
+  "type": "module",
+  "scripts": {
+    "dev": "next dev --port 3001",
+    "brand": "node scripts/brand.mjs",
+    "prebuild": "node scripts/brand.mjs",
+    "build": "next build",
+    "start": "next start",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@puckeditor/core": "^0.24.0",
+    "@spillway-cms/blocks": "^0.1.33",
+    "@spillway-cms/brand": "^0.1.33",
+    "@spillway-cms/client": "^0.1.33",
+    "@spillway-cms/next": "^0.1.33",
+    "next": "^16.4.5",
+    "react": "^19.0.0",
+    "react-dom": "^19.0.0"
+  },
+  "devDependencies": {
+    "@types/node": "^22.0.0",
+    "@types/react": "^19.0.0",
+    "@types/react-dom": "^19.0.0",
+    "typescript": "^5.9.0"
+  },
+  "engines": {
+    "node": ">=20.16"
+  },
+  "spillway": {
+    "starter": "next"
+  }
+}
