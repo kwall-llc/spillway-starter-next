@@ -14,6 +14,9 @@ export const spillway = createSpillwayClient({
   baseUrl: SPILLWAY_URL,
   token: (!STATIC && process.env.SPILLWAY_TOKEN) || undefined,
   site: (!STATIC && process.env.SPILLWAY_SITE) || undefined,
+  // A locked site: the host gives a static build a short-lived lock pass that reads only what a visitor of the open site sees.
+  // Sent as a header (not the client's lockPass option), so this file works with @spillway-cms packages from before it.
+  headers: STATIC && process.env.SPILLWAY_LOCK_PASS ? { 'x-spillway-lock-pass': process.env.SPILLWAY_LOCK_PASS } : undefined,
   // Checks /api/preview?preview=1 and signs the draft preview cookie, which the pages verify with it. Server only.
   previewSecret: (!STATIC && process.env.SPILLWAY_PREVIEW_SECRET) || undefined,
 });
