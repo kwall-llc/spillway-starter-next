@@ -9,15 +9,16 @@
     "brand": "node scripts/brand.mjs",
     "prebuild": "node scripts/brand.mjs",
     "build": "next build",
+    "postbuild": "node scripts/static-media.mjs",
     "start": "next start",
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {
     "@puckeditor/core": "^0.24.0",
-    "@spillway-cms/blocks": "^0.1.33",
-    "@spillway-cms/brand": "^0.1.33",
-    "@spillway-cms/client": "^0.1.33",
-    "@spillway-cms/next": "^0.1.33",
+    "@spillway-cms/blocks": "^0.1.47",
+    "@spillway-cms/brand": "^0.1.47",
+    "@spillway-cms/client": "^0.1.47",
+    "@spillway-cms/next": "^0.1.47",
     "next": "^16.4.5",
     "react": "^19.0.0",
     "react-dom": "^19.0.0"
