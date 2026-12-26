@@ -62,7 +62,7 @@ export default async function Page({ params }: Props) {
     );
   }
   return (
-    <SiteShell locale={page.locale} menus={page.menus} languages={pageLanguages(site, page)}>
+    <SiteShell locale={page.locale} path={page.path} menus={page.menus} languages={pageLanguages(site, page)}>
       <SpillwayJsonLd page={page} />
       <SpillwayBlocks page={page} />
     </SiteShell>

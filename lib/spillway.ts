@@ -1,5 +1,5 @@
 import { createSpillwayClient } from '@spillway-cms/next';
-import { languageLinks, localizedPath, type LanguageLink, type PublicRedirect, type PublicRender, type PublicSite } from '@spillway-cms/client';
+import { languageLinks, localizedPath, type LanguageLink, type PublicRedirect, type PublicRender, type PublicSite, type SpillwayClient } from '@spillway-cms/client';
 import { SITE_URL, SPILLWAY_URL, STATIC } from './output';
 
 export { SITE_URL, SPILLWAY_URL };
@@ -16,7 +16,9 @@ export const spillway = createSpillwayClient({
   site: (!STATIC && process.env.SPILLWAY_SITE) || undefined,
   // A locked site: the host gives a static build a short-lived lock pass that reads only what a visitor of the open site sees.
   // Sent as a header (not the client's lockPass option), so this file works with @spillway-cms packages from before it.
-  headers: STATIC && process.env.SPILLWAY_LOCK_PASS ? { 'x-spillway-lock-pass': process.env.SPILLWAY_LOCK_PASS } : undefined,
+  // Next keeps what a build read in .next/cache for the next one, and finds it by address and headers: with a header of its own,
+  // every static build reads each page as it is now.
+  headers: STATIC ? { 'x-spillway-build': String(Date.now()), ...(process.env.SPILLWAY_LOCK_PASS ? { 'x-spillway-lock-pass': process.env.SPILLWAY_LOCK_PASS } : {}) } : undefined,
   // Checks /api/preview?preview=1 and signs the draft preview cookie, which the pages verify with it. Server only.
   previewSecret: (!STATIC && process.env.SPILLWAY_PREVIEW_SECRET) || undefined,
 });
@@ -47,6 +49,18 @@ export function matchRedirect(list: PublicRedirect[], path: string): PublicRedir
 export async function redirectFor(path: string): Promise<PublicRedirect | undefined> {
   try {
     return matchRedirect(await spillway.redirects(), path);
+  } catch {
+    return undefined;
+  }
+}
+
+/**
+ * The redirect from `path` for a signed-in member, whose client (`asMember` in ./members, never cached) is also told of the
+ * redirects into and out of members-only sections. Asked only when there is no page at `path`, and no redirect in the shared list.
+ */
+export async function redirectForMember(client: SpillwayClient, path: string): Promise<PublicRedirect | undefined> {
+  try {
+    return matchRedirect(await client.redirects(), path);
   } catch {
     return undefined;
   }

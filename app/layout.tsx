@@ -1,5 +1,6 @@
 import type { Metadata } from 'next';
 import type { ReactNode } from 'react';
+import Script from 'next/script';
 import { SpillwayStyles } from '@spillway-cms/next/page';
 import { currentPreview } from '@spillway-cms/next/server';
 import { BASE_PATH, SPILLWAY_URL, STATIC } from '../lib/output';
@@ -9,6 +10,13 @@ import builtBrand from './spillway-brand.json';
 // the --sw-* variables the blocks use. Add Tailwind on top of it as README.md describes.
 import './spillway-brand.css';
 import './globals.css';
+
+/**
+ * How long Next keeps a page when no webhook clears it, in seconds, for every page under this layout: a missed webhook heals
+ * itself. Pages that render for every request (search, a member's pages) are not kept at all. A plain number: Next reads it
+ * from the source.
+ */
+export const revalidate = 300;
 
 export async function generateMetadata(): Promise<Metadata> {
   const site = await spillway.site().catch(() => null);
@@ -42,11 +50,6 @@ export default async function RootLayout({ children }: { children: ReactNode }) 
         {/* The block stylesheet, so Spillway's blocks look as they do on the Spillway site. */}
         <SpillwayStyles />
         {newerBrand ? <style id="spillway-brand" dangerouslySetInnerHTML={{ __html: newerBrand }} /> : null}
-        {/* Search suggestions while visitors type (Site settings → Search), for the search page and the Search blocks. With
-            static output the browser asks Spillway's public API itself. */}
-        {site?.searchSuggestions !== false ? (
-          STATIC ? <script src={`${BASE_PATH}/spillway-suggest.js`} data-sw-endpoint={`${SPILLWAY_URL}/api/search/suggest`} data-sw-base={BASE_PATH} defer /> : <script src="/spillway-suggest.js" defer />
-        ) : null}
       </head>
       <body>
         <a className="skip-link" href="#main">
@@ -59,6 +62,17 @@ export default async function RootLayout({ children }: { children: ReactNode }) 
           </div>
         ) : null}
         {children}
+        {/* Search suggestions while visitors type (Site settings → Search), for the search page and the Search blocks. With
+            static output the browser asks Spillway's public API itself. The script adds the list to the form, so it runs
+            once React has hydrated the page (afterInteractive): run earlier, React finds markup it did not render, renders
+            the page again and drops the list and the field's listeners. */}
+        {site?.searchSuggestions !== false ? (
+          STATIC ? (
+            <Script src={`${BASE_PATH}/spillway-suggest.js`} data-sw-endpoint={`${SPILLWAY_URL}/api/search/suggest`} data-sw-base={BASE_PATH} strategy="afterInteractive" />
+          ) : (
+            <Script src="/spillway-suggest.js" strategy="afterInteractive" />
+          )
+        ) : null}
       </body>
     </html>
   );

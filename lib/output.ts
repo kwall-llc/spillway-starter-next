@@ -1,4 +1,4 @@
-import { frontEndUrl, normalizeBasePath } from '@spillway-cms/client';
+import { formsMode, frontEndUrl, normalizeBasePath } from '@spillway-cms/client';
 
 /**
  * How this front end is built (README.md, Static output). By default it is a Next.js server: pages render on request,
@@ -20,6 +20,12 @@ export const SPILLWAY_URL = (process.env.SPILLWAY_URL || 'http://localhost:3000'
 /** With static output, the path this front end is served under (`SPILLWAY_BASE_PATH=/site`); '' for the root. */
 export const BASE_PATH = STATIC ? normalizeBasePath(process.env.SPILLWAY_BASE_PATH) : '';
 
+/**
+ * With static output, where the Form block posts (`SPILLWAY_FORMS`): to the Spillway site (the default), or `same-origin` for a
+ * host that forwards `/api/forms/*` to the site itself, as Spillway's hosted front ends do (it sets this for every build).
+ */
+export const FORMS = STATIC ? formsMode(process.env.SPILLWAY_FORMS) : 'site';
+
 /** This front end's own address with its base path, for canonical links, the sitemap and robots.txt. */
 export const SITE_URL = withBase((process.env.SITE_URL || 'http://localhost:3001').replace(/\/+$/, ''));
 
@@ -32,5 +38,5 @@ function withBase(url: string): string {
  * area, media, form posts) go to the Spillway site, which has no proxy here. With server output it is unchanged.
  */
 export function href(path: string): string {
-  return STATIC ? frontEndUrl(path, { basePath: BASE_PATH, origin: SPILLWAY_URL }) : path;
+  return STATIC ? frontEndUrl(path, { basePath: BASE_PATH, origin: SPILLWAY_URL, forms: FORMS }) : path;
 }
