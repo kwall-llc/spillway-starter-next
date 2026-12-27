@@ -7,7 +7,7 @@
   "scripts": {
     "dev": "next dev --port 3001",
     "brand": "node scripts/brand.mjs",
-    "prebuild": "node scripts/brand.mjs",
+    "prebuild": "node scripts/brand.mjs && node scripts/static-cache.mjs",
     "build": "next build",
     "postbuild": "node scripts/static-media.mjs",
     "start": "next start",
@@ -15,10 +15,10 @@
   },
   "dependencies": {
     "@puckeditor/core": "^0.24.0",
-    "@spillway-cms/blocks": "^0.1.107",
-    "@spillway-cms/brand": "^0.1.107",
-    "@spillway-cms/client": "^0.1.107",
-    "@spillway-cms/next": "^0.1.107",
+    "@spillway-cms/blocks": "^0.1.108",
+    "@spillway-cms/brand": "^0.1.108",
+    "@spillway-cms/client": "^0.1.108",
+    "@spillway-cms/next": "^0.1.108",
     "next": "^16.4.5",
     "react": "^19.0.0",
     "react-dom": "^19.0.0"
