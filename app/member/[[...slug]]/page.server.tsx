@@ -3,11 +3,11 @@ import { notFound, permanentRedirect, redirect } from 'next/navigation';
 import { cache } from 'react';
 import { SpillwayError, pathFromParams } from '@spillway-cms/next';
 import { SpillwayBlocks, SpillwayJsonLd, metadataFor } from '@spillway-cms/next/page';
-import type { PublicRender } from '@spillway-cms/client';
+import type { PublicRedirect, PublicRender } from '@spillway-cms/client';
 import { SiteShell } from '../../../components/SiteShell';
 import { MembersOnly } from '../../../components/MembersOnly';
 import { asMember, currentMember, members } from '../../../lib/members';
-import { pageLanguages, redirectFor, spillway, withSiteUrls } from '../../../lib/spillway';
+import { pageLanguages, redirectFor, redirectForMember, spillway, withSiteUrls } from '../../../lib/spillway';
 
 type Props = { params: Promise<{ slug?: string[] }> };
 
@@ -39,6 +39,12 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   return { ...(metadataFor(withSiteUrls(page)) as Metadata), ...(page.entity.access ? { robots: { index: false } } : {}) };
 }
 
+/** Sends the member on: 301 becomes 308 and 302 becomes 307. */
+function follow(moved: PublicRedirect): never {
+  if (moved.status === 301) permanentRedirect(moved.to);
+  redirect(moved.to);
+}
+
 export default async function MemberPage({ params }: Props) {
   const path = pathFromParams(await params);
   const member = await currentMember();
@@ -46,12 +52,14 @@ export default async function MemberPage({ params }: Props) {
   // address, and /member/%2Fevil.example would send the browser to //evil.example.
   if (!member || !members) notFound();
   const moved = await redirectFor(path);
-  if (moved) {
-    if (moved.status === 301) permanentRedirect(moved.to);
-    redirect(moved.to);
-  }
+  if (moved) follow(moved);
   const page = await loadPage(path);
-  if (!page) notFound();
+  if (!page) {
+    // Only now the member's own list: an old link into a members-only section.
+    const own = await redirectForMember(asMember(member), path);
+    if (own) follow(own);
+    notFound();
+  }
   if (typeof page === 'string') {
     return (
       <SiteShell member={member}>
@@ -61,7 +69,7 @@ export default async function MemberPage({ params }: Props) {
   }
   const site = await spillway.site().catch(() => null);
   return (
-    <SiteShell locale={page.locale} menus={page.menus} languages={pageLanguages(site, page)} member={member}>
+    <SiteShell locale={page.locale} path={page.path} menus={page.menus} languages={pageLanguages(site, page)} member={member}>
       <SpillwayJsonLd page={page} />
       <SpillwayBlocks page={page} />
     </SiteShell>

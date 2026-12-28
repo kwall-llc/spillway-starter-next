@@ -7,7 +7,7 @@ import { siteLocales, splitLocalePath, type PublicRender, type PublicSite } from
 import { SiteShell } from '../../components/SiteShell';
 import { MembersOnly } from '../../components/MembersOnly';
 import { StaticSearchPage } from '../../components/StaticSearchPage';
-import { BASE_PATH, href } from '../../lib/output';
+import { BASE_PATH, FORMS, href } from '../../lib/output';
 import { pageLanguages, redirectFor, searchPath, spillway, withSiteUrls } from '../../lib/spillway';
 
 /**
@@ -24,7 +24,7 @@ export async function generateStaticParams(): Promise<{ slug: string[] }[]> {
   let paths: string[];
   try {
     site = await spillway.site();
-    paths = (await spillway.paths()).map((p) => p.path);
+    paths = (await spillway.paths({ hidden: true })).map((p) => p.path);
   } catch (err) {
     throw new Error(`Static output: Spillway's published paths could not be read (${err instanceof Error ? err.message : String(err)}). A static build needs them; check SPILLWAY_URL.`);
   }
@@ -95,9 +95,9 @@ export default async function Page({ params }: Props) {
     );
   }
   return (
-    <SiteShell locale={page.locale} menus={page.menus} languages={pageLanguages(site, page)}>
+    <SiteShell locale={page.locale} path={page.path} menus={page.menus} languages={pageLanguages(site, page)}>
       <SpillwayJsonLd page={page} />
-      <SpillwayBlocks page={page} links={{ basePath: BASE_PATH }} />
+      <SpillwayBlocks page={page} links={{ basePath: BASE_PATH, forms: FORMS }} />
     </SiteShell>
   );
 }
